@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Affiliates{% endblock %}
+{% block header %}Affiliate Management{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Add Program Form -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wider">Add Affiliate Program</h3>
+        <form method="post" action="/affiliates/programs" class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Program Name *</label>
+                <input type="text" name="name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Network</label>
+                    <input type="text" name="network" placeholder="e.g. ShareASale, CJ" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Commission Rate</label>
+                    <input type="text" name="commission_rate" placeholder="e.g. 10% or $5" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Commission Type</label>
+                    <select name="commission_type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                        <option value="percentage">Percentage</option>
+                        <option value="flat">Flat Rate</option>
+                        <option value="recurring">Recurring</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Cookie Duration (days)</label>
+                    <input type="number" name="cookie_duration_days" value="30" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Signup URL</label>
+                <input type="url" name="signup_url" placeholder="https://..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Notes</label>
+                <textarea name="notes" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition">Add Program</button>
+        </form>
+    </div>
+
+    <!-- Add Link Form -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wider">Add Affiliate Link</h3>
+        <form method="post" action="/affiliates/links" class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Program *</label>
+                <select name="program_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                    <option value="">Select a program...</option>
+                    {% for program in programs %}
+                    <option value="{{ program.id }}">{{ program.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Affiliate URL *</label>
+                <input type="url" name="url" required placeholder="https://affiliate-link..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Label</label>
+                <input type="text" name="label" placeholder="e.g. Homepage Banner" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Destination URL</label>
+                <input type="url" name="destination_url" placeholder="https://product-page..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Add Link</button>
+        </form>
+    </div>
+</div>
+
+<!-- Programs List -->
+<div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100">
+        <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Affiliate Programs</h3>
+    </div>
+    {% if programs %}
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Network</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Commission</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cookie</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Links</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for program in programs %}
+            <tr>
+                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ program.name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ program.network or "—" }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ program.commission_rate }} ({{ program.commission_type }})</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ program.cookie_duration_days }}d</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ program.links|length }}</td>
+                <td class="px-6 py-4">
+                    <form method="post" action="/affiliates/programs/{{ program.id }}/delete" class="inline">
+                        <button type="submit" class="text-red-500 text-sm hover:text-red-700" onclick="return confirm('Delete this program?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-gray-400 text-sm text-center">No affiliate programs yet. Add one above.</p>
+    {% endif %}
+</div>
+
+<!-- Links List -->
+<div class="mt-6 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100">
+        <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Affiliate Links</h3>
+    </div>
+    {% if links %}
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Label</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Short Code</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Clicks</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Conversions</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Revenue</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for link in links %}
+            <tr>
+                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ link.label or "—" }}</td>
+                <td class="px-6 py-4 text-sm text-blue-600 font-mono">{{ link.short_code }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ link.click_count }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ link.conversion_count }}</td>
+                <td class="px-6 py-4 text-sm font-semibold text-emerald-600">${{ "%.2f"|format(link.revenue) }}</td>
+                <td class="px-6 py-4">
+                    <form method="post" action="/affiliates/links/{{ link.id }}/delete" class="inline">
+                        <button type="submit" class="text-red-500 text-sm hover:text-red-700" onclick="return confirm('Delete this link?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-gray-400 text-sm text-center">No affiliate links yet. Add one above.</p>
+    {% endif %}
+</div>
+{% endblock %}
